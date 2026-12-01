@@ -1,0 +1,43 @@
+services:
+
+  postgres:
+    image: postgres:13
+    container_name: examen-postgres
+    environment:
+      POSTGRES_DB: simple_crud
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - examen-network
+
+  backend:
+    build: ./simple-crud-api
+    container_name: examen-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/simple_crud
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    networks:
+      - examen-network
+
+  frontend:
+    build: ./simple-crud-frontend
+    container_name: examen-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - examen-network
+
+volumes:
+  postgres_data:
+
+networks:
+  examen-network:

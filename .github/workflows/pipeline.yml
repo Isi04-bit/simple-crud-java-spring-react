@@ -1,0 +1,46 @@
+name: CI/CD Examen
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+
+  test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Ejecutar pruebas backend
+        working-directory: simple-crud-api
+        run: |
+          chmod +x gradlew
+          ./gradlew test
+
+  build:
+    needs: test
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Construir imagenes Docker
+        run: docker compose build
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Desplegar aplicacion
+        run: |
+          docker compose down || true
+          docker compose up -d
